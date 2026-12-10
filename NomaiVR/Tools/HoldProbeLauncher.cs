@@ -1,4 +1,4 @@
-﻿
+
 using NomaiVR.Assets;
 using NomaiVR.Helpers;
 using NomaiVR.ReusableBehaviours;
@@ -20,7 +20,8 @@ namespace NomaiVR.Tools
 
             internal void Start()
             {
-                var probeLauncher = Camera.main.transform.Find("ProbeLauncher");
+                var playerCameraTransform = Locator.GetPlayerCamera().transform;
+                var probeLauncher = playerCameraTransform.Find("ProbeLauncher");
                 probeLauncher.localScale = Vector3.one * 0.3f;
 
                 var holdProbeLauncher = probeLauncher.gameObject.AddComponent<Holdable>();
@@ -56,7 +57,7 @@ namespace NomaiVR.Tools
                 probeLauncher.Find("Props_HEA_ProbeLauncher_ProbeCamera").gameObject.SetActive(false);
 
                 // This transform defines the origin and direction of the launched probe.
-                var launchOrigin = Camera.main.transform.Find("ProbeLauncherTransform").transform;
+                var launchOrigin = playerCameraTransform.Find("ProbeLauncherTransform").transform;
                 launchOrigin.parent = probeLauncherModel;
                 launchOrigin.localPosition = Vector3.forward * 0.2f;
                 launchOrigin.localRotation = Quaternion.identity;

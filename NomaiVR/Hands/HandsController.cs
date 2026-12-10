@@ -1,4 +1,4 @@
-﻿using NomaiVR.Assets;
+using NomaiVR.Assets;
 using NomaiVR.Helpers;
 using NomaiVR.ModConfig;
 using UnityEngine;
@@ -72,10 +72,11 @@ namespace NomaiVR.Hands
 
             private void SetUpWrapperInGame()
             {
+                var playerCamera = Locator.GetPlayerCamera();
                 wrapper = new GameObject("VrGameStage").transform;
-                wrapper.parent = Camera.main.transform.parent;
+                wrapper.parent = playerCamera.transform.parent;
                 wrapper.localRotation = Quaternion.identity;
-                wrapper.localPosition = Camera.main.transform.localPosition;
+                wrapper.localPosition = playerCamera.transform.localPosition;
             }
 
             private void SetUpHands()
@@ -140,9 +141,13 @@ namespace NomaiVR.Hands
 
             internal void Update()
             {
-                if (SceneHelper.IsInGame() && wrapper && Camera.main)
+                if (SceneHelper.IsInGame() && wrapper)
                 {
-                    wrapper.localPosition = Camera.main.transform.localPosition - InputTracking.GetLocalPosition(XRNode.CenterEye);
+                    var playerCamera = Locator.GetPlayerCamera();
+                    if (playerCamera != null)
+                    {
+                        wrapper.localPosition = playerCamera.transform.localPosition - InputTracking.GetLocalPosition(XRNode.CenterEye);
+                    }
                 }
             }
         }
