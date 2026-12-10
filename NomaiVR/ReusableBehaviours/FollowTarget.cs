@@ -1,4 +1,4 @@
-﻿using NomaiVR.Helpers;
+using NomaiVR.Helpers;
 using UnityEngine;
 
 namespace NomaiVR.ReusableBehaviours
@@ -39,6 +39,11 @@ namespace NomaiVR.ReusableBehaviours
 
         private void HandleCameraPrecull(Camera camera)
         {
+            if (mainCamera == null)
+            {
+                mainCamera = Camera.main ?? Locator.GetPlayerCamera()?.mainCamera;
+            }
+
             if (!Target || camera != mainCamera) return;
 
             UpdateTransform();
@@ -46,7 +51,7 @@ namespace NomaiVR.ReusableBehaviours
 
         private void SetUpPreCull()
         {
-            mainCamera = Camera.main;
+            mainCamera = Camera.main ?? Locator.GetPlayerCamera()?.mainCamera;
             Camera.onPreCull += HandleCameraPrecull;
         }
 

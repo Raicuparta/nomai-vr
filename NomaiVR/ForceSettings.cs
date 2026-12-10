@@ -1,4 +1,4 @@
-﻿using NomaiVR.ModConfig;
+using NomaiVR.ModConfig;
 using UnityEngine;
 using Valve.VR;
 
@@ -51,8 +51,11 @@ namespace NomaiVR
 
             private static void SetFov()
             {
-                PlayerData.GetGraphicSettings().fieldOfView = Camera.main.fieldOfView;
-                GraphicSettings.s_fovMax = GraphicSettings.s_fovMin = Camera.main.fieldOfView;
+                var mainCam = Camera.main ?? Locator.GetPlayerCamera()?.mainCamera;
+                if (mainCam == null) return;
+
+                PlayerData.GetGraphicSettings().fieldOfView = mainCam.fieldOfView;
+                GraphicSettings.s_fovMax = GraphicSettings.s_fovMin = mainCam.fieldOfView;
             }
 
             public class Patch : NomaiVRPatch

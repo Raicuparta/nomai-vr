@@ -1,4 +1,4 @@
-﻿
+
 using NomaiVR.Assets;
 using NomaiVR.EffectFixes;
 using NomaiVR.Helpers;
@@ -29,7 +29,7 @@ namespace NomaiVR.Tools
                     ShipWindshield = GameObject.Find("ShipLODTrigger_Cockpit").transform;
                 }
 
-                Signalscope = Camera.main.transform.Find("Signalscope").GetComponent<Signalscope>();
+                Signalscope = Locator.GetPlayerCamera().transform.Find("Signalscope").GetComponent<Signalscope>();
 
                 var holdSignalscope = Signalscope.gameObject.AddComponent<Holdable>();
                 holdSignalscope.SetPositionOffset(new Vector3(0.0074f, 0.0808f, 0.1343f), new Vector3(0.0046f, 0.1255f, 0.1625f));

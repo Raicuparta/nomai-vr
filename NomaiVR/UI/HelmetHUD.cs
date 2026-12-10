@@ -1,5 +1,3 @@
-﻿
-using Harmony;
 using NomaiVR.Assets;
 using NomaiVR.Helpers;
 using NomaiVR.ModConfig;
@@ -55,7 +53,11 @@ namespace NomaiVR.UI
 
             private void FixCameraClipping()
             {
-                Camera.main.nearClipPlane = 0.05f;
+                var mainCam = Locator.GetPlayerCamera()?.mainCamera ?? Camera.main;
+                if (mainCam != null)
+                {
+                    mainCam.nearClipPlane = 0.05f;
+                }
             }
 
             private HUDHelmetAnimator SetUpHelmetAnimator()

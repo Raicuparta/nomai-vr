@@ -1,4 +1,4 @@
-﻿using NomaiVR.Helpers;
+using NomaiVR.Helpers;
 using UnityEngine;
 
 namespace NomaiVR.EffectFixes
@@ -56,17 +56,28 @@ namespace NomaiVR.EffectFixes
                 }
             }
 
+            private Camera GetTargetCamera()
+            {
+                return Locator.GetActiveCamera()?.mainCamera ?? camera?.mainCamera ?? Camera.main;
+            }
+
             private void SetUpPauseMask()
             {
+                var targetCamera = GetTargetCamera();
+                if (targetCamera == null) return;
+
                 isPaused = true;
-                prePauseCullingMask = Camera.main.cullingMask;
-                Camera.main.cullingMask = LayerMask.GetMask("UI");
+                prePauseCullingMask = targetCamera.cullingMask;
+                targetCamera.cullingMask = LayerMask.GetMask("UI");
             }
 
             private void ResetPauseMask()
             {
+                var targetCamera = GetTargetCamera();
+                if (targetCamera == null) return;
+
                 isPaused = false;
-                Camera.main.cullingMask = prePauseCullingMask;
+                targetCamera.cullingMask = prePauseCullingMask;
             }
 
             private void CloseEyesDelayed(float animDuration)
@@ -76,23 +87,29 @@ namespace NomaiVR.EffectFixes
 
             private void CloseEyes()
             {
+                var targetCamera = camera?.mainCamera ?? Camera.main;
+                if (targetCamera == null) return;
+
                 CameraHelper.SetFieldOfViewFactor(1, true);
                 //We don't want to save the mask when closing the eyes in the dream world
                 if (Locator.GetDreamWorldController() == null ||
                     (!Locator.GetDreamWorldController().IsInDream() && !Locator.GetDreamWorldController().IsExitingDream()))
                 {
-                    preSleepCullingMask = Camera.main.cullingMask;
-                    farClipPlane = Camera.main.farClipPlane;
+                    preSleepCullingMask = targetCamera.cullingMask;
+                    farClipPlane = targetCamera.farClipPlane;
                 }
-                Camera.main.cullingMask = LayerMask.GetMask("VisibleToPlayer", "UI");
-                Camera.main.farClipPlane = 5;
+                targetCamera.cullingMask = LayerMask.GetMask("VisibleToPlayer", "UI");
+                targetCamera.farClipPlane = 5;
                 Locator.GetPlayerCamera().postProcessingSettings.eyeMaskEnabled = false;
             }
 
             private void OpenEyes()
             {
-                Camera.main.cullingMask = preSleepCullingMask;
-                Camera.main.farClipPlane = farClipPlane;
+                var targetCamera = camera?.mainCamera ?? Camera.main;
+                if (targetCamera == null) return;
+
+                targetCamera.cullingMask = preSleepCullingMask;
+                targetCamera.farClipPlane = farClipPlane;
             }
 
             public class Patch : NomaiVRPatch

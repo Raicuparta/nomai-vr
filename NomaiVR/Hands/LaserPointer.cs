@@ -1,4 +1,4 @@
-﻿using NomaiVR.Helpers;
+using NomaiVR.Helpers;
 using NomaiVR.Input;
 using NomaiVR.ModConfig;
 using NomaiVR.Tools;
@@ -90,10 +90,14 @@ namespace NomaiVR.Hands
                     }
 
                     //Send fake events
-                    fakePointer.screenPosition = Camera.main.WorldToScreenPoint(raycast.point);
-                    fakePointer.leftButton.isPressed = SteamVR_Actions._default.UISelect.stateDown;
-                    fakePointer.changedThisFrame = SteamVR_Actions._default.UISelect.stateDown;
-                    inputModule.ProcessPointer(ref fakePointer);
+                    var pointerCamera = Camera.main ?? Locator.GetActiveCamera()?.mainCamera ?? Locator.GetPlayerCamera()?.mainCamera;
+                    if (pointerCamera != null)
+                    {
+                        fakePointer.screenPosition = pointerCamera.WorldToScreenPoint(raycast.point);
+                        fakePointer.leftButton.isPressed = SteamVR_Actions._default.UISelect.stateDown;
+                        fakePointer.changedThisFrame = SteamVR_Actions._default.UISelect.stateDown;
+                        inputModule.ProcessPointer(ref fakePointer);
+                    }
                 }
             }
 
@@ -251,7 +255,7 @@ namespace NomaiVR.Hands
                     collider.size = rectTransform.sizeDelta;
                     collider.center = new Vector3(0, 0, thickness * 0.5f);
                     proxy.layer = LayerMask.NameToLayer("UI");
-                    canvas.worldCamera = Camera.main;
+                    canvas.worldCamera = Camera.main ?? Locator.GetPlayerCamera()?.mainCamera;
                 }
             }
 

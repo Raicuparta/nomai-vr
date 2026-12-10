@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NomaiVR.Hands;
 using NomaiVR.Helpers;
 using NomaiVR.ModConfig;
@@ -28,12 +28,15 @@ namespace NomaiVR.Player
             private static readonly float snapTurnInputThreshold = 0.15f;
             private static bool isSnapTurnInCooldown = false;
             private float lastTurnTime;
+            private bool wasPlayerCameraDisabled;
+            private int pendingRecenterFrames;
 
             internal void Start()
             {
                 // This component is messing with our ability to read the VR camera's rotation.
                 // Seems to be responsible for controlling the camera rotation with the mouse / joystick.
-                var playerCameraController = Camera.main.GetComponent<PlayerCameraController>();
+                var playerCam = Locator.GetPlayerCamera();
+                var playerCameraController = playerCam != null ? playerCam.GetComponent<PlayerCameraController>() : null;
                 if (playerCameraController)
                 {
                     playerCameraController.enabled = false;
@@ -69,11 +72,21 @@ namespace NomaiVR.Player
                 playerCamera.transform.parent = cameraParent;
                 playerCamera.gameObject.AddComponent<VRCameraManipulator>();
 
+                if (!playerCamera.enabled)
+                {
+                    wasPlayerCameraDisabled = true;
+                }
+
                 MoveCameraToPlayerHead();
             }
 
             private void MoveCameraToPlayerHead()
             {
+                if (playerCamera == null || cameraParent == null || PlayerHelper.PlayerHead == null)
+                {
+                    return;
+                }
+
                 var movement = PlayerHelper.PlayerHead.position - playerCamera.transform.position;
                 cameraParent.position += movement;
             }
@@ -93,6 +106,30 @@ namespace NomaiVR.Player
 
             internal void Update()
             {
+                if (playerCamera == null)
+                {
+                    return;
+                }
+
+                if (!playerCamera.enabled)
+                {
+                    if (!PlayerState.UsingNomaiRemoteCamera())
+                    {
+                        wasPlayerCameraDisabled = true;
+                    }
+                }
+                else if (wasPlayerCameraDisabled)
+                {
+                    wasPlayerCameraDisabled = false;
+                    pendingRecenterFrames = 2;
+                }
+
+                if (pendingRecenterFrames > 0)
+                {
+                    MoveCameraToPlayerHead();
+                    pendingRecenterFrames--;
+                }
+
                 var cameraToHead = Vector3.ProjectOnPlane(PlayerHelper.PlayerHead.position - playerCamera.transform.position, PlayerHelper.PlayerHead.up);
 
                 if ((cameraToHead.sqrMagnitude > 0.5f && ModSettings.PreventClipping) || cameraToHead.sqrMagnitude > 10f)
@@ -126,7 +163,7 @@ namespace NomaiVR.Player
 
                 private static void PostThrusterUpdate(Vector3 ____rotationalInput)
                 {
-                    if (!PlayerState.InZeroG() || ____rotationalInput.sqrMagnitude != 0 || autopilot.IsMatchingVelocity())
+                    if (playerBody == null || autopilot == null || !PlayerState.InZeroG() || ____rotationalInput.sqrMagnitude != 0 || autopilot.IsMatchingVelocity())
                     {
                         return;
                     }
@@ -138,11 +175,21 @@ namespace NomaiVR.Player
 
                 private static void PostCharacterTurning()
                 {
+                    if (playerBody == null)
+                    {
+                        return;
+                    }
+
                     PatchTurning(rotation => playerBody.transform.rotation = rotation);
                 }
 
                 private static void PatchTurning(Action<Quaternion> rotationSetter)
                 {
+                    if (playerAnimator == null || playerController == null || playerBody == null || playArea == null || playerCamera == null)
+                    {
+                        return;
+                    }
+
                     var runSpeedX = playerAnimator.GetFloat("RunSpeedX");
                     var runSpeedY = playerAnimator.GetFloat("RunSpeedY");
                     var isStoppedOnGround = playerController.IsGrounded() && (runSpeedX + runSpeedY == 0);

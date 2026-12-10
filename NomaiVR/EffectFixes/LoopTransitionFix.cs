@@ -1,4 +1,4 @@
-﻿using NomaiVR.Helpers;
+using NomaiVR.Helpers;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -42,7 +42,11 @@ namespace NomaiVR.EffectFixes
             {
                 if (focus != null)
                 {
-                    focus.LookAt(Camera.main.transform, Locator.GetPlayerTransform().up);
+                    var activeCamera = Camera.main ?? Locator.GetPlayerCamera()?.mainCamera;
+                    if (activeCamera != null)
+                    {
+                        focus.LookAt(activeCamera.transform, Locator.GetPlayerTransform().up);
+                    }
                 }
             }
 
